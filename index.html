@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Database Mock Exam</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .exam-info {
+            background: #f8f9fa;
+            padding: 20px 40px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        .info-item {
+            text-align: center;
+        }
+
+        .info-label {
+            font-size: 0.9em;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .start-screen {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .start-screen h2 {
+            font-size: 2em;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .start-screen ul {
+            text-align: left;
+            max-width: 500px;
+            margin: 30px auto;
+            list-style: none;
+        }
+
+        .start-screen li {
+            padding: 15px;
+            margin: 10px 0;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .question-container {
+            display: none;
+        }
+
+        .question-container.active {
+            display: block;
+        }
+
+        .question {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .option input[type="radio"] {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .option.selected {
+            background: #e7f0ff;
+            border-color: #667eea;
+        }
+
+        .option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+
+        .results {
+            display: none;
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .results.active {
+            display: block;
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            margin: 30px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .results h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .results-detail {
+            max-width: 500px;
+            margin: 30px auto;
+            text-align: left;
+        }
+
+        .results-detail div {
+            padding: 15px;
+            margin: 10px 0;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .timer {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .question-text {
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 SQL Database Mock Exam</h1>
+            <p>Test Your Knowledge on SQL and Database Management</p>
+        </div>
+
+        <div class="exam-info">
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Total Questions</div>
+                    <div class="info-value">50</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Time Limit</div>
+                    <div class="info-value" id="timeDisplay">60:00</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Progress</div>
+                    <div class="info-value"><span id="currentQ">0</span>/50</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div id="startScreen" class="start-screen">
+                <h2>Welcome to the SQL Mock Exam</h2>
+                <ul>
+                    <li>📝 50 multiple choice questions</li>
+                    <li>⏱️ 60 minutes time limit</li>
+                    <li>✅ Instant feedback on submission</li>
+                    <li>🎯 Track your progress</li>
+                </ul>
+                <button class="btn" onclick="startExam()">Start Exam</button>
+            </div>
+
+            <div id="examScreen" class="question-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                
+                <div id="questionArea"></div>
+
+                <div class="navigation">
+                    <button class="btn btn-secondary" onclick="previousQuestion()" id="prevBtn">← Previous</button>
+                    <button class="btn" onclick="nextQuestion()" id="nextBtn">Next →</button>
+                    <button class="btn" onclick="submitExam()" id="submitBtn" style="display:none;">Submit Exam</button>
+                </div>
+            </div>
+
+            <div id="resultsScreen" class="results">
+                <h2>Exam Complete! 🎉</h2>
+                <div class="score-circle" id="scoreCircle">0%</div>
+                <div class="results-detail" id="resultsDetail"></div>
+                <button class="btn" onclick="restartExam()">Take Exam Again</button>
+                <button class="btn btn-secondary" onclick="reviewAnswers()">Review Answers</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {q: "What does SQL stand for?", opts: ["Simple Query Language", "Structured Query Language", "Standard Query Language", "Secure Query Language"], ans: 1},
+            {q: "MySQL stores data in which structure?", opts: ["Files", "Rows and Columns", "Cells", "Documents"], ans: 1},
+            {q: "Which of the following is required to run phpMyAdmin?", opts: ["Python and PostgreSQL", "Apache and MySQL in XAMPP", "Java and MongoDB", "Node.js and MySQL"], ans: 1},
+            {q: "The SQL tab in phpMyAdmin is used to:", opts: ["Manage users", "Execute commands", "Import databases", "View tables"], ans: 1},
+            {q: "Which of the following commands is used to insert data into a table in SQL?", opts: ["SELECT", "DELETE", "INSERT", "UPDATE"], ans: 2},
+            {q: "Which of the following is a web-based tool for managing databases?", opts: ["phpMyAdmin", "MySQL Workbench", "MongoDB Compass", "SQLite Browser"], ans: 0},
+            {q: "What makes a password more secure in MySQL?", opts: ["Storing it as plain text", "Using SHA2() for hashing", "Using MD5 for hashing", "Avoiding any encryption"], ans: 1},
+            {q: "What is the purpose of the salt in password hashing?", opts: ["To speed up the hashing process", "To ensure each hash is unique", "To allow faster decryption", "To store passwords in plain text"], ans: 1},
+            {q: "Which SQL command is used to retrieve data from a table?", opts: ["SELECT", "INSERT", "DELETE", "UPDATE"], ans: 0},
+            {q: "Which of the following ensures that usernames in a database are unique?", opts: ["UNIQUE constraint", "PRIMARY KEY", "FOREIGN KEY", "INDEX"], ans: 0},
+            {q: "What does the CREATE USER command do in MySQL?", opts: ["Creates a new table", "Creates a new user account", "Creates a new database", "Creates a new row in an existing table"], ans: 1},
+            {q: "What is the purpose of the IDENTIFIED BY clause in the CREATE USER command?", opts: ["Assigns a username", "Sets the user's password", "Defines user privileges", "Creates the user's database"], ans: 1},
+            {q: "What command is used to modify existing data in a MySQL table?", opts: ["SELECT", "INSERT", "UPDATE", "DELETE"], ans: 2},
+            {q: "What is the difference between the DELETE and DROP commands?", opts: ["DELETE removes rows, DROP removes tables", "DELETE removes tables, DROP removes rows", "DELETE removes rows and tables, DROP removes columns", "DELETE removes data, DROP removes users"], ans: 0},
+            {q: "Which of the following commands is used to delete a row in a table?", opts: ["DELETE", "DROP", "UPDATE", "SELECT"], ans: 0},
+            {q: "The CREATE TABLE command is used for:", opts: ["Inserting data", "Creating new structures (tables)", "Deleting rows", "Updating data"], ans: 1},
+            {q: "What does the SELECT * command do in SQL?", opts: ["Selects only specific columns", "Selects all records from a table", "Updates all records in a table", "Deletes all records from a table"], ans: 1},
+            {q: "The UPDATE command in SQL is used to:", opts: ["Add new records", "Modify existing data", "Delete records", "Create new tables"], ans: 1},
+            {q: "What is middleware in the context of databases?", opts: ["Software that stores data", "Software that connects applications with databases", "A type of database engine", "A tool for importing/exporting data"], ans: 1},
+            {q: "Which of the following is an example of middleware?", opts: ["phpMyAdmin", "ODBC", "MySQL Workbench", "PostgreSQL"], ans: 1},
+            {q: "What role does middleware play in database integration?", opts: ["It stores and retrieves data", "It acts as a bridge for communication between applications and databases", "It creates and deletes tables", "It encrypts data for security"], ans: 1},
+            {q: "Which database language is commonly used with JDBC middleware?", opts: ["MySQL", "Oracle", "SQLite", "All of the above"], ans: 3},
+            {q: "What is the benefit of middleware in database integration?", opts: ["It reduces the need for multiple databases", "It makes different systems communicate with each other", "It allows for multiple applications to use the same database", "It speeds up the process of importing/exporting data"], ans: 1},
+            {q: "OODBMS stands for:", opts: ["Object-Oriented Database Management System", "Object-Only Database Management System", "Open Database Management System", "Online Database Management System"], ans: 0},
+            {q: "OODBMS is particularly suited for storing:", opts: ["Only text-based data", "Simple tabular data", "Complex data like multimedia", "Small data"], ans: 2},
+            {q: "What does the \"CREATE\" command do in SQL?", opts: ["Updates data", "Deletes data", "Creates new tables or databases", "Reads data"], ans: 2},
+            {q: "The DELETE command in SQL is used to:", opts: ["Create new rows", "Remove rows from a table", "Remove entire tables", "Modify data in rows"], ans: 1},
+            {q: "What is the purpose of SELECT * in SQL?", opts: ["Retrieve all columns and records from a table", "Retrieve a specific row from a table", "Update the data in a table", "Remove records from a table"], ans: 0},
+            {q: "What is the primary use of phpMyAdmin?", opts: ["To run SQL commands", "To create backups", "To manage databases via a web interface", "To install MySQL"], ans: 2},
+            {q: "Which hashing algorithm is stronger than MD5 for securing passwords?", opts: ["SHA1", "SHA2", "MD5", "RSA"], ans: 1},
+            {q: "In database security, what does salt prevent?", opts: ["SQL Injection", "Rainbow table attacks", "Data corruption", "Denial of Service attacks"], ans: 1},
+            {q: "What does the SELECT command do?", opts: ["Deletes rows", "Modifies data", "Retrieves data", "Creates new rows"], ans: 2},
+            {q: "In SQL, which of the following is used to ensure that all usernames are unique in a table?", opts: ["UNIQUE constraint", "INDEX", "FOREIGN KEY", "CHECK constraint"], ans: 0},
+            {q: "Which of the following describes a Foreign Key?", opts: ["A field in one table that is linked to a primary key in another table", "A primary key from another table", "A field that ensures uniqueness within a table", "A unique identifier for rows in the table"], ans: 0},
+            {q: "What is the difference between the DROP and DELETE commands?", opts: ["DELETE removes rows, DROP removes the entire table", "DELETE removes a table, DROP removes rows", "DELETE removes columns, DROP removes rows", "DELETE and DROP are interchangeable"], ans: 0},
+            {q: "What is a primary key in a database table?", opts: ["A column that uniquely identifies a row in the table", "A column that contains a reference to another table", "A column that can contain duplicate values", "A column used for security purposes"], ans: 0},
+            {q: "Which SQL command would you use to remove a table from the database?", opts: ["DELETE", "DROP", "REMOVE", "CLEAR"], ans: 1},
+            {q: "Which of the following is NOT a common SQL database engine?", opts: ["MySQL", "PostgreSQL", "MongoDB", "Oracle"], ans: 2},
+            {q: "What is the role of ODBC in database management?", opts: ["To optimize database queries", "To manage database backups", "To provide a standard interface for connecting to different databases", "To encrypt data before storage"], ans: 2},
+            {q: "The SQL command used to modify data within an existing table is:", opts: ["CREATE", "SELECT", "UPDATE", "DELETE"], ans: 2},
+            {q: "Which of the following actions can be performed using phpMyAdmin?", opts: ["Import and export data", "Backup databases", "Run SQL queries", "All of the above"], ans: 3},
+            {q: "Which of the following is a characteristic of OODBMS?", opts: ["It stores data in tables", "It stores data as objects", "It supports only text-based data", "It uses relational data models"], ans: 1},
+            {q: "Which of the following commands is used to create a table in SQL?", opts: ["CREATE TABLE", "CREATE DATABASE", "CREATE ROW", "CREATE COLUMN"], ans: 0},
+            {q: "The DELETE command removes:", opts: ["A table from the database", "All records from a table", "Rows from a table", "A database"], ans: 2},
+            {q: "What does the SHA2() function do in MySQL?", opts: ["Encrypts a string", "Hashes a string using SHA-256", "Decrypts a string", "Generates a random password"], ans: 1},
+            {q: "What type of data does OODBMS support?", opts: ["Text and numeric data only", "Numeric and image data only", "Complex data types like multimedia", "Only text data"], ans: 2},
+            {q: "Which SQL command removes data from a table but leaves the table structure intact?", opts: ["DROP", "DELETE", "REMOVE", "CLEAR"], ans: 1},
+            {q: "In which situation would a PRIMARY KEY constraint be used?", opts: ["To store duplicate values", "To link data from multiple tables", "To uniquely identify each row in a table", "To perform encryption"], ans: 2},
+            {q: "What does the term \"middleware\" refer to in database communication?", opts: ["A tool for managing databases", "A communication layer between applications and databases", "A method of indexing data", "A form of data backup"], ans: 1},
+            {q: "Which of the following commands is used to remove a user in MySQL?", opts: ["DROP USER", "DELETE USER", "REMOVE USER", "DELETE ACCOUNT"], ans: 0}
+        ];
+
+        let currentQuestion = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let timerInterval;
+        let timeRemaining = 3600; // 60 minutes in seconds
+        let examStarted = false;
+
+        function startExam() {
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('examScreen').classList.add('active');
+            examStarted = true;
+            startTimer();
+            displayQuestion();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    submitExam();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            document.getElementById('timeDisplay').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function displayQuestion() {
+            const q = questions[currentQuestion];
+            const questionArea = document.getElementById('questionArea');
+            
+            let html = `
+                <div class="question">
+                    <div class="question-number">Question ${currentQuestion + 1} of ${questions.length}</div>
+                    <div class="question-text">${q.q}</div>
+                    <div class="options">
+            `;
+
+            q.opts.forEach((opt, i) => {
+                const isSelected = userAnswers[currentQuestion] === i;
+                html += `
+                    <div class="option ${isSelected ? 'selected' : ''}" onclick="selectOption(${i})">
+                        <input type="radio" name="q${currentQuestion}" ${isSelected ? 'checked' : ''}>
+                        <label>${String.fromCharCode(65 + i)}) ${opt}</label>
+                    </div>
+                `;
+            });
+
+            html += `
+                    </div>
+                </div>
+            `;
+
+            questionArea.innerHTML = html;
+            updateProgress();
+            updateNavigationButtons();
+        }
+
+        function selectOption(optionIndex) {
+            userAnswers[currentQuestion] = optionIndex;
+            displayQuestion();
+        }
+
+        function updateProgress() {
+            const answered = userAnswers.filter(a => a !== null).length;
+            document.getElementById('currentQ').textContent = answered;
+            document.getElementById('progressFill').style.width = 
+                `${(answered / questions.length) * 100}%`;
+        }
+
+        function updateNavigationButtons() {
+            document.getElementById('prevBtn').style.display = 
+                currentQuestion === 0 ? 'none' : 'inline-block';
+            document.getElementById('nextBtn').style.display = 
+                currentQuestion === questions.length - 1 ? 'none' : 'inline-block';
+            document.getElementById('submitBtn').style.display = 
+                currentQuestion === questions.length - 1 ? 'inline-block' : 'none';
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                displayQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                displayQuestion();
+            }
+        }
+
+        function submitExam() {
+            if (!confirm('Are you sure you want to submit your exam?')) {
+                return;
+            }
+
+            clearInterval(timerInterval);
+            
+            let correct = 0;
+            userAnswers.forEach((ans, i) => {
+                if (ans === questions[i].ans) correct++;
+            });
+
+            const percentage = Math.round((correct / questions.length) * 100);
+            
+            document.getElementById('examScreen').classList.remove('active');
+            document.getElementById('resultsScreen').classList.add('active');
+            document.getElementById('scoreCircle').textContent = `${percentage}%`;
+
+            const timeTaken = 3600 - timeRemaining;
+            const minutes = Math.floor(timeTaken / 60);
+            const seconds = timeTaken % 60;
+
+            document.getElementById('resultsDetail').innerHTML = `
+                <div>
+                    <span>Correct Answers:</span>
+                    <strong style="color: #28a745;">${correct} / ${questions.length}</strong>
+                </div>
+                <div>
+                    <span>Incorrect Answers:</span>
+                    <strong style="color: #dc3545;">${questions.length - correct}</strong>
+                </div>
+                <div>
+                    <span>Score:</span>
+                    <strong style="color: #667eea;">${percentage}%</strong>
+                </div>
+                <div>
+                    <span>Time Taken:</span>
+                    <strong>${minutes}m ${seconds}s</strong>
+                </div>
+                <div>
+                    <span>Grade:</span>
+                    <strong style="color: ${percentage >= 80 ? '#28a745' : percentage >= 60 ? '#ffc107' : '#dc3545'};">
+                        ${percentage >= 80 ? 'Excellent!' : percentage >= 60 ? 'Good Job!' : 'Keep Practicing!'}
+                    </strong>
+                </div>
+            `;
+        }
+
+        function restartExam() {
+            currentQuestion = 0;
+            userAnswers = new Array(questions.length).fill(null);
+            timeRemaining = 3600;
+            examStarted = false;
+            
+            document.getElementById('resultsScreen').classList.remove('active');
+            document.getElementById('startScreen').style.display = 'block';
+            updateTimerDisplay();
+        }
+
+        function reviewAnswers() {
+            currentQuestion = 0;
+            document.getElementById('resultsScreen').classList.remove('active');
+            document.getElementById('examScreen').classList.add('active');
+            displayReviewQuestion();
+        }
+
+        function displayReviewQuestion() {
+            const q = questions[currentQuestion];
+            const questionArea = document.getElementById('questionArea');
+            const userAns = userAnswers[currentQuestion];
+            const correctAns = q.ans;
+            
+            let html = `
+                <div class="question">
+                    <div class="question-number">Question ${currentQuestion + 1} of ${questions.length} - Review</div>
+                    <div class="question-text">${q.q}</div>
+                    <div class="options">
+            `;
+
+            q.opts.forEach((opt, i) => {
+                let className = 'option';
+                if (i === correctAns) className += ' correct';
+                else if (i === userAns && userAns !== correctAns) className += ' incorrect';
+                
+                html += `
+                    <div class="${className}">
+                        <input type="radio" ${i === userAns ? 'checked' : ''} disabled>
+                        <label>${String.fromCharCode(65 + i)}) ${opt}</label>
+                        ${i === correctAns ? ' ✓' : ''}
+                        ${i === userAns && userAns !== correctAns ? ' ✗' : ''}
+                    </div>
+                `;
+            });
+
+            html += `
+                    </div>
+                </div>
+            `;
+
+            questionArea.innerHTML = html;
+            
+            document.getElementById('prevBtn').style.display = 
+                currentQuestion === 0 ? 'none' : 'inline-block';
+            document.getElementById('nextBtn').style.display = 
+                currentQuestion === questions.length - 1 ? 'none' : 'inline-block';
+            document.getElementById('submitBtn').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
